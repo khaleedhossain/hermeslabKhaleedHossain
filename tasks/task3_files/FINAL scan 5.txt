@@ -1,3 +1,0 @@
-type: scan
-date: 2026-11-07
-record: 5

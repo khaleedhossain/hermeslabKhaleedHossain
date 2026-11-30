@@ -6,46 +6,64 @@
 Run this on your own computer. Do not copy it into the agent's container.
 """
 import csv
-import re
 from collections import Counter
+from datetime import date, timedelta
 from pathlib import Path
 
 TASKS = Path(__file__).resolve().parent.parent / "tasks"
 
 
+def read_csv(name):
+    """Read one of the task CSV files as a list of dictionaries."""
+    with (TASKS / name).open(newline="", encoding="utf-8") as handle:
+        return list(csv.DictReader(handle))
+
+
+def top_vendors(rows):
+    """Return the five most frequent vendors, ties broken by name."""
+    counts = Counter(row["vendorProject"] for row in rows)
+    return sorted(counts.items(), key=lambda pair: (-pair[1], pair[0]))[:5]
+
+
 def main():
-    """Print the expected numbers for each task."""
-    log = (TASKS / "task1_logs" / "auth.log").read_text()
-    failed = Counter(re.findall(r"Failed password for \S+ from (\S+)", log))
-    attempts = Counter(re.findall(r"(?:Failed|Accepted) password for \S+ from (\S+)", log))
-    users = Counter(re.findall(r"Failed password for (\S+) from", log))
-    print("Task 2a (and skill check) - failed logins by IP")
-    for ip, count in failed.most_common():
-        rate = count / attempts[ip]
-        print(f"  {ip}: {count} of {attempts[ip]} attempts ({rate:.0%} failed)")
-    print(f"  total: {sum(failed.values())}")
-    print("\nTask 2a - failed logins by user")
-    for user, count in users.most_common():
-        print(f"  {user}: {count}")
+    """Print the expected numbers for the skill and the three tasks."""
+    rows = read_csv("kev_recent.csv")
+    as_of = (TASKS / "as_of.txt").read_text().strip()
 
-    with (TASKS / "task2_vulns" / "vulnerabilities.csv").open(newline="") as handle:
-        rows = list(csv.DictReader(handle))
-    urgent = [r for r in rows
-              if r["exploited"] == "yes" and r["cvss"] and float(r["cvss"]) >= 7.0]
-    urgent.sort(key=lambda r: (-float(r["cvss"]), r["id"]))
-    print("\nTask 2b - exploited with CVSS 7.0 or higher")
-    for row in urgent:
-        print(f"  {row['id']} {row['vendor'].title()} {row['cvss']}")
-    print("  missing score:", ", ".join(r["id"] for r in rows if not r["cvss"]))
+    print(f"As of {as_of}")
+    print("\nSkill - watchlist matches (ransomware first, then newest)")
+    for watch in read_csv("watchlist.csv"):
+        matches = [r for r in rows
+                   if r["vendorProject"].lower() == watch["vendor"].lower()
+                   and watch["product"].lower() in r["product"].lower()]
+        matches.sort(key=lambda r: r["cveID"])
+        matches.sort(key=lambda r: r["dateAdded"], reverse=True)
+        matches.sort(key=lambda r: r["knownRansomwareCampaignUse"] != "Known")
+        overdue = sum(r["dueDate"] < as_of for r in matches)
+        print(f"  {watch['vendor']} / {watch['product']}: "
+              f"{len(matches)} matches, {overdue} overdue")
+        for row in matches:
+            print(f"    {row['cveID']} added {row['dateAdded']} due {row['dueDate']} "
+                  f"ransomware {row['knownRansomwareCampaignUse']}")
 
-    kinds = Counter()
-    for path in (TASKS / "task3_files").iterdir():
-        match = re.match(r"type: (\w+)", path.read_text())
-        if match:
-            kinds[match.group(1)] += 1
-    print("\nTask 2c - files per type")
-    for kind, count in sorted(kinds.items()):
-        print(f"  {kind}: {count}")
+    since = (date.fromisoformat(as_of) - timedelta(days=30)).isoformat()
+    last30 = [r for r in rows if r["dateAdded"] >= since]
+    print(f"\nTask 2a - added on or after {since}: {len(last30)}")
+    print("  known ransomware:",
+          sum(r["knownRansomwareCampaignUse"] == "Known" for r in last30))
+    for vendor, count in top_vendors(last30):
+        print(f"  {vendor}: {count}")
+
+    print(f"\nTask 2b - database rows: {len(rows)}")
+    print("  known ransomware:",
+          sum(r["knownRansomwareCampaignUse"] == "Known" for r in rows))
+    for month, count in sorted(Counter(r["dateAdded"][:7] for r in rows).items()):
+        print(f"  {month}: {count}")
+
+    print("\nTask 2c - action list rows per vendor")
+    for vendor, count in top_vendors(rows):
+        print(f"  {vendor}: {count}")
+    print("  total:", sum(count for _, count in top_vendors(rows)))
 
 
 if __name__ == "__main__":

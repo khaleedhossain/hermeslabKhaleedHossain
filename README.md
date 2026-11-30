@@ -3,7 +3,10 @@
 INF601 - Advanced Programming in Python  
 Khaleed Hossain
 
-Using a persistent Hermes agent, over Telegram and SSH, to automate real tasks.
+Using a persistent Hermes agent, over Telegram and SSH, to automate real tasks
+for my final project, the Flask Cybersecurity Vulnerability Dashboard. The agent
+works from the dashboard's watchlist and a snapshot of the CISA Known Exploited
+Vulnerabilities (KEV) feed that the dashboard displays.
 
 ## Repository layout
 
@@ -11,8 +14,8 @@ Using a persistent Hermes agent, over Telegram and SSH, to automate real tasks.
 | --- | --- |
 | `runs/` | Transcripts and output files from the agent |
 | `skill/` | The reusable skill copied from `/opt/data/skills` |
-| `tasks/` | Synthetic input data |
-| `scripts/` | Data generator and answer checker |
+| `tasks/` | KEV snapshot (last 180 days), dashboard watchlist and snapshot date |
+| `scripts/` | Dashboard data export and answer checker |
 | `SETUP.md` | Setup steps and submission checklist |
 | `PROMPTS.md` | Starting prompts |
 
@@ -21,7 +24,7 @@ Using a persistent Hermes agent, over Telegram and SSH, to automate real tasks.
 Python 3, standard library only.
 
 ```bash
-python3 scripts/make_sample_data.py
+python3 scripts/export_dashboard_data.py [path/to/final_project]
 python3 scripts/expected_results.py
 ```
 
@@ -52,7 +55,7 @@ TODO: Confirm or revise that choice, using what I saw in this lab, and say why.
 
 ## AI Usage
 
-Claude Code created the repository structure, the data generator and answer
+Claude Code created the repository structure, the data export and answer
 checker scripts, the setup checklist, the starting prompts and this README template.
 
 TODO: What Hermes did, and what I decided, prompted and corrected.

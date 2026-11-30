@@ -20,8 +20,13 @@ Log in with the password or SSH key your instructor set up. If SSH reports
 "Host key changed" after a container rebuild, run
 `ssh-keygen -R "[<server>]:<port>"` and reconnect.
 
-## 2. Copy the sample data to the agent
-Run from this folder on your computer:
+## 2. Export the dashboard data and copy it to the agent
+Add any other vendors and products you care about to the dashboard watchlist,
+then run from this folder on your computer:
+
+    python3 scripts/export_dashboard_data.py
+
+Commit the updated `tasks/` files, then copy them to the agent:
 
     ssh -p <port> hermes@<server> 'mkdir -p ~/lab'
     scp -P <port> -r tasks hermes@<server>:~/lab/
