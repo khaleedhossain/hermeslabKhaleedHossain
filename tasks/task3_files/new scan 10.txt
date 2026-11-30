@@ -1,0 +1,3 @@
+type: scan
+date: 2026-10-26
+record: 10
