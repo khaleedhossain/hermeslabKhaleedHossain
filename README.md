@@ -30,14 +30,14 @@ python3 scripts/expected_results.py
 
 ## What I automated
 
-The three Week 15 automation tasks are defined in [PROMPTS.md](PROMPTS.md).
-Their transcripts and output files are not yet in this repository.
+All three outputs match [expected_results.py](scripts/expected_results.py), but
+Hermes did not complete all of them on its own.
 
-| Task | Goal | Transcript |
-| --- | --- | --- |
-| 2a | Report on KEV entries added in the last 30 days | Not yet added |
-| 2b | Load the KEV snapshot into a SQLite database and verify counts | Not yet added |
-| 2c | Per-vendor remediation checklists, created after my approval | Not yet added |
+| Task | Goal | Result | Who did what | Transcript |
+| --- | --- | --- | --- | --- |
+| 2a | Report KEV entries added in the last 30 days | 48 entries, 1 known ransomware | Hermes wrote the script and report after follow-ups. I supplied the findings it worded as the risk summary. | [task2a](runs/task2a.md) |
+| 2b | Load the KEV snapshot into SQLite | 201 rows, 10 known ransomware | Hermes wrote the script. Loading failed until I applied a fix from Claude Code over SSH. | [task2b](runs/task2b.md) |
+| 2c | Remediation checklists for the top five vendors | 5 files, 47 rows | Hermes failed. I ran a replacement script written by Claude Code. | [task2c](runs/task2c.md) |
 
 ## The skill
 
@@ -49,7 +49,7 @@ report.
 - [Skill creation](runs/skill_creation.md): the first `SKILL.md` was written as
   one line containing literal `\n` characters.
 - [Skill use](runs/skill_use.md): the first run wrongly reported no matches.
-- [Report](runs/output_skill_check.md): after the fix, 10 matches, all overdue.
+- [Report](runs/output/skill_check.md): after the fix, 10 matches, all overdue.
 
 The refinement was to parse the files with Python's `csv` module in
 [triage.py](skill/kev-watchlist-triage/scripts/triage.py) instead of `awk`. I
@@ -70,6 +70,12 @@ the server. What went wrong:
    and added the script from the terminal, then compared the report with
    [expected_results.py](scripts/expected_results.py).
 
+In the automation tasks, Hermes (running `hermes-3-llama-3.1-8b`) also guessed a
+column name (`vendorName`), left an f-string unterminated, reran an unchanged
+script instead of editing it and repeatedly ran out of context. Short requests
+in new conversations, with exact column names, worked better, and I checked
+every result over SSH.
+
 ## Hermes vs. Claude Code
 
 TODO: What felt similar (loop, tools, permissions) and what differed (persistent
@@ -87,8 +93,11 @@ TODO: Confirm or revise that choice, using what I saw in this lab, and say why.
 
 Claude Code created the repository structure, the data export and answer checker
 scripts, the setup checklist, the starting prompts and the README template. It
-also drafted the skill and review sections of this README from my transcripts
-and added the course header to `triage.py`.
+added the course header to `triage.py`, drafted most of my task prompts and
+troubleshooting commands, wrote the fix that made the 2b load work, wrote the
+final `task2c.py`, and drafted the transcripts and the factual sections of this
+README from the output I gave it.
 
-Hermes attempted to build and run the skill. Its mistakes and the manual fixes
-are described above and in `runs/`.
+Hermes built and ran the skill with the manual fixes described above, wrote the
+2a script and report, and wrote most of the 2b script. I ran the commands,
+checked results over SSH and applied the fixes noted in `runs/`.
