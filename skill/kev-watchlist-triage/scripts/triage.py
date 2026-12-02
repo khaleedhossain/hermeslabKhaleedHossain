@@ -1,3 +1,6 @@
+# INF601 - Advanced Programming in Python
+# Khaleed Hossain
+# Hermes Lab
 import csv, sys
 
 kev_path, watchlist_path, as_of_path, out_path = sys.argv[1:5]
