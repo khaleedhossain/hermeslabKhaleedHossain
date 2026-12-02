@@ -85,9 +85,25 @@ memory, Telegram, a server I don't control).
 
 My Week 13 outline proposed a Flask Cybersecurity Vulnerability Dashboard using
 CISA KEV or NVD data, with a small MCP server that searches vulnerabilities by
-product and summarizes recent alerts.
+product and summarizes recent alerts. I am revising that plan, using this lab and
+my instructor's feedback on the outline.
 
-TODO: Confirm or revise that choice, using what I saw in this lab, and say why.
+- **Both agentic components.** I am keeping the `vuln-dashboard` MCP server for
+  live data and adding an Agent Skill, as graduate projects require. The skill
+  extends `kev-watchlist-triage` to turn my watchlist into a weekly vulnerability
+  report.
+- **Why that split.** MCP tools give defined access to live data. A skill records
+  a repeatable procedure. Here the small model failed when it improvised CSV
+  parsing, so the skill will rely on a tested script whose output I can check.
+- **One API: CISA KEV.** It is free, needs no key and includes due dates and
+  ransomware status. I will remove the NVD attack-vector data to avoid its rate
+  limits and a second data pipeline.
+- **Why Flask.** The app has a few pages and one feed, so a lightweight framework
+  is enough and easy to explain. I have used it earlier in this course.
+- **Public deployment.** I plan to use PythonAnywhere, after confirming it can
+  reach the CISA feed, with setup and deployment steps in the project README.
+
+The weekly report, the NVD removal and the deployment are planned, not yet done.
 
 ## AI Usage
 
@@ -96,7 +112,8 @@ scripts, the setup checklist, the starting prompts and the README template. It
 added the course header to `triage.py`, drafted most of my task prompts and
 troubleshooting commands, wrote the fix that made the 2b load work, wrote the
 final `task2c.py`, and drafted the transcripts and the factual sections of this
-README from the output I gave it.
+README from the output I gave it. It also helped draft the revised final
+project plan above.
 
 Hermes built and ran the skill with the manual fixes described above, wrote the
 2a script and report, and wrote most of the 2b script. I ran the commands,
