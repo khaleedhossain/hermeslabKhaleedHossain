@@ -78,8 +78,17 @@ every result over SSH.
 
 ## Hermes vs. Claude Code
 
-TODO: What felt similar (loop, tools, permissions) and what differed (persistent
-memory, Telegram, a server I don't control).
+Both tools followed a similar loop: I gave a goal, the agent proposed or ran
+commands, and I reviewed the result and corrected it. In both, I still had to
+check claims against the actual files.
+
+The differences were in where and how I worked. I reached Hermes through
+Telegram and verified its work over SSH on a server I don't control, while
+Claude Code worked with me in my editor. Hermes can keep skills between
+conversations, but its small model (`hermes-3-llama-3.1-8b`) often ran out of
+context, guessed a column name, left code errors unfixed and once wrote a result
+by hand. Short requests in new conversations worked better. Claude Code handled
+longer tasks in this project, but I still needed to review what it produced.
 
 ## Connection to my final project
 
@@ -103,7 +112,9 @@ my instructor's feedback on the outline.
 - **Public deployment.** I plan to use PythonAnywhere, after confirming it can
   reach the CISA feed, with setup and deployment steps in the project README.
 
-The weekly report, the NVD removal and the deployment are planned, not yet done.
+I have since removed NVD and built the weekly report skill in my final project
+code. Public deployment is still planned. I also dropped severity filtering,
+because KEV has no severity score, and added ranked, overdue watchlist matches.
 
 ## AI Usage
 
@@ -118,3 +129,7 @@ project plan above.
 Hermes built and ran the skill with the manual fixes described above, wrote the
 2a script and report, and wrote most of the 2b script. I ran the commands,
 checked results over SSH and applied the fixes noted in `runs/`.
+
+I also used Claude to help word the "Hermes vs. Claude Code" comparison and the
+updates to my final project plan. Claude Code also wrote the revised final
+project code, including the weekly report skill and its tests.
