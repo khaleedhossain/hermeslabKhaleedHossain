@@ -105,7 +105,7 @@ my instructor's feedback on the outline.
   a repeatable procedure. Here the small model failed when it improvised CSV
   parsing, so the skill will rely on a tested script whose output I can check.
 - **One API: CISA KEV.** It is free, needs no key and includes due dates and
-  ransomware status. I will remove the NVD attack-vector data to avoid its rate
+  ransomware status. I chose to drop the NVD attack-vector data to avoid its rate
   limits and a second data pipeline.
 - **Why Flask.** The app has a few pages and one feed, so a lightweight framework
   is enough and easy to explain. I have used it earlier in this course.
